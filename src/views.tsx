@@ -1,4 +1,4 @@
-import { ArrowUpRight, BarChart3, Filter, RadioTower, Siren } from "lucide-react";
+import { ArrowUpRight, Filter, RadioTower } from "lucide-react";
 import { ActivityStream, PresencePanel } from "./components/ActivityStream";
 import {
   DeliveryPipeline,
@@ -9,7 +9,7 @@ import {
 import { IncidentBoard } from "./components/IncidentBoard";
 import { SignalList } from "./components/SignalList";
 import { SituationStrip, StatCards } from "./components/StatCards";
-import { EmptyState, Panel, Sparkline } from "./components/ui";
+import { EmptyState, Panel, Select, Sparkline } from "./components/ui";
 import {
   categoryLabel,
   matchQuery,
@@ -19,6 +19,7 @@ import {
   statusLabel,
   statusOrder,
 } from "./lib/format";
+import type { ConnectionState } from "./lib/store";
 import type {
   Activity,
   Category,
@@ -53,6 +54,7 @@ export function OverviewView({
   state,
   query,
   presence,
+  connection = "demo",
   onSelectIncident,
   onMove,
   onUpdateSignal,
@@ -61,6 +63,7 @@ export function OverviewView({
   onViewAllSignals,
 }: Common & {
   presence: PresenceUser[];
+  connection?: ConnectionState;
   onMove: (id: string, status: IncidentStatus) => void;
   onUpdateSignal: (id: string, patch: Partial<Signal>) => void;
   onNewSignal: () => void;
@@ -77,79 +80,98 @@ export function OverviewView({
 
   return (
     <div className="view-stack">
-      <SituationStrip incidents={state.incidents} signals={state.signals} presence={presence} />
+      <SituationStrip
+        incidents={state.incidents}
+        signals={state.signals}
+        presence={presence}
+        connection={connection}
+      />
       <StatCards incidents={state.incidents} signals={state.signals} updates={state.updates} />
 
-      <div className="overview-grid">
+      <div className="overview-analytics">
         <Panel
-          className="overview-board"
-          title="Incident command"
-          subtitle="Drag a card between columns to change its status"
+          className="panel-stretch"
+          title="Signal volume"
+          subtitle="Reports and weighted confirmations over the last 12 hours"
           actions={
-            <button className="text-link with-icon" onClick={onViewAllIncidents}>
-              Full board <ArrowUpRight size={13} strokeWidth={2} />
-            </button>
+            <div className="volume-header-stats">
+              <span><strong>{state.signals.length}</strong> total</span>
+              <span><strong>{lastHour}</strong> last 60m</span>
+              <span><strong>{peak}</strong> peak</span>
+            </div>
           }
-          bodyClassName="board-wrap"
+          bodyClassName="volume-body"
         >
-          <IncidentBoard
-            incidents={filtered}
-            signals={state.signals}
-            onSelect={onSelectIncident}
-            onMove={onMove}
-            limitPerColumn={3}
-            onViewAll={onViewAllIncidents}
-          />
+          <Sparkline data={series} width={680} height={220} showGrid />
+          <div className="volume-scale">
+            <span>12h ago</span>
+            <span>9h ago</span>
+            <span>6h ago</span>
+            <span>3h ago</span>
+            <span>Now</span>
+          </div>
         </Panel>
 
-        <div className="overview-side">
-          <Panel
-            title="Signal volume"
-            subtitle="Reports and confirmations · last 12 hours"
-            actions={<span className="panel-icon"><BarChart3 size={15} strokeWidth={1.9} /></span>}
-            bodyClassName="volume-body"
-          >
-            <Sparkline data={series} />
-            <div className="volume-scale"><span>12h ago</span><span>6h ago</span><span>Now</span></div>
-            <div className="volume-stats">
-              <div><strong>{state.signals.length}</strong><span>Total signals</span></div>
-              <div><strong>{lastHour}</strong><span>Last 60 min</span></div>
-              <div><strong>{peak}</strong><span>Peak hour</span></div>
-            </div>
-          </Panel>
-
-          <Panel
-            title="Live activity"
-            subtitle="Operations, field and delivery events"
-            actions={<span className="live-tag"><span className="pulse-dot on" /> LIVE</span>}
-          >
-            <ActivityStream activity={state.activity} limit={6} />
-          </Panel>
-
-          <Panel title="On console" subtitle="Responders with an open session">
-            <PresencePanel presence={presence} />
-          </Panel>
-        </div>
+        <Panel
+          className="panel-stretch"
+          title="Live activity"
+          subtitle="Operations, field and delivery events"
+          actions={
+            <span className={`live-tag ${connection === "live" ? "on" : ""}`}>
+              <span className={`status-dot ${connection === "live" ? "on" : "demo"}`} />
+              {connection === "live" ? "Live" : "Demo"}
+            </span>
+          }
+        >
+          <ActivityStream activity={state.activity} limit={4} connection={connection} />
+        </Panel>
       </div>
 
       <Panel
-        title="Field signal intake"
-        subtitle="Newest public and field reports requiring triage"
+        title="Incident command"
+        subtitle="Drag a card between columns to update status"
         actions={
-          <button className="text-link with-icon" onClick={onViewAllSignals}>
-            All signals <ArrowUpRight size={13} strokeWidth={2} />
+          <button className="text-link with-icon" onClick={onViewAllIncidents}>
+            Full board <ArrowUpRight size={14} strokeWidth={1.5} />
           </button>
         }
+        bodyClassName="board-wrap"
       >
-        <SignalList
-          signals={filteredSignals.slice(0, 4)}
-          incidents={state.incidents}
-          onUpdate={onUpdateSignal}
-          onSelectIncident={onSelectIncident}
-          compact
-          onNew={onNewSignal}
+        <IncidentBoard
+          incidents={filtered}
+          signals={state.signals}
+          onSelect={onSelectIncident}
+          onMove={onMove}
+          limitPerColumn={3}
+          onViewAll={onViewAllIncidents}
         />
       </Panel>
+
+      <div className="overview-bottom">
+        <Panel
+          className="panel-stretch"
+          title="Field signal intake"
+          subtitle="Newest citizen and field reports awaiting review"
+          actions={
+            <button className="text-link with-icon" onClick={onViewAllSignals}>
+              All signals <ArrowUpRight size={14} strokeWidth={1.5} />
+            </button>
+          }
+        >
+          <SignalList
+            signals={filteredSignals.slice(0, 4)}
+            incidents={state.incidents}
+            onUpdate={onUpdateSignal}
+            onSelectIncident={onSelectIncident}
+            compact
+            onNew={onNewSignal}
+          />
+        </Panel>
+
+        <Panel className="panel-stretch" title="On console" subtitle="Responders with an active session">
+          <PresencePanel presence={presence} />
+        </Panel>
+      </div>
     </div>
   );
 }
@@ -161,7 +183,6 @@ export function IncidentsView({
   setFilters,
   onSelectIncident,
   onMove,
-  onNewIncident,
 }: Common & {
   filters: BoardFilters;
   setFilters: (f: BoardFilters) => void;
@@ -173,22 +194,25 @@ export function IncidentsView({
     acc[status] = state.incidents.filter((i) => i.status === status).length;
     return acc;
   }, {});
+  const hasFilters = filters.status !== "all" || filters.severity !== "all" || filters.category !== "all";
 
   return (
     <div className="view-stack">
       <div className="view-intro">
         <div>
-          <span className="view-kicker">COMMAND BOARD</span>
-          <h2>Coordinate every active incident</h2>
-          <p>Status changes, ownership and severity are synchronised to every console in real time.</p>
+          <span className="view-kicker">Command board</span>
+          <h2>Coordinate active incidents</h2>
+          <p>Status changes, ownership and severity sync to every console in real time</p>
         </div>
-        <button className="btn btn-primary" onClick={onNewIncident}>
-          <Siren size={15} strokeWidth={2} /> Open incident
-        </button>
+        {hasFilters && (
+          <button className="btn btn-quiet" onClick={() => setFilters(defaultBoardFilters)}>
+            Reset filters
+          </button>
+        )}
       </div>
 
       <div className="filter-panel">
-        <span className="filter-label"><Filter size={14} strokeWidth={1.9} /> Filters</span>
+        <span className="filter-label"><Filter size={16} strokeWidth={1.5} /> Filters</span>
         <div className="filter-group">
           <span className="filter-key">Status</span>
           <button className={`chip ${filters.status === "all" ? "active" : ""}`} onClick={() => setFilters({ ...filters, status: "all" })}>All</button>
@@ -209,18 +233,22 @@ export function IncidentsView({
         </div>
         <div className="filter-group">
           <span className="filter-key">Category</span>
-          <select className="select select-compact" value={filters.category} onChange={(event) => setFilters({ ...filters, category: event.target.value as BoardFilters["category"] })}>
+          <Select
+            compact
+            value={filters.category}
+            onChange={(event) => setFilters({ ...filters, category: event.target.value as BoardFilters["category"] })}
+          >
             <option value="all">All categories</option>
             {(Object.keys(categoryLabel) as Category[]).map((category) => (
               <option key={category} value={category}>{categoryLabel[category]}</option>
             ))}
-          </select>
+          </Select>
         </div>
       </div>
 
       <Panel
         title={`${filtered.length} incident${filtered.length === 1 ? "" : "s"}`}
-        subtitle="Click a card for the full command view · drag to move between stages"
+        subtitle="Select a card to inspect details or drag between columns"
         bodyClassName="board-wrap"
       >
         <IncidentBoard
@@ -258,17 +286,17 @@ export function SignalsView({
     <div className="view-stack">
       <div className="view-intro">
         <div>
-          <span className="view-kicker">PUBLIC INTAKE</span>
+          <span className="view-kicker">Public intake</span>
           <h2>Field signals and citizen reports</h2>
-          <p>Confirm, verify and action incoming reports before they become incidents.</p>
+          <p>Confirm, verify and action incoming reports before escalating to incidents</p>
         </div>
-        <button className="btn btn-primary" onClick={onNewSignal}>
-          <RadioTower size={15} strokeWidth={2} /> Submit signal
+        <button className="btn btn-quiet" onClick={onNewSignal}>
+          <RadioTower size={16} strokeWidth={1.5} /> Submit signal
         </button>
       </div>
 
       <div className="filter-panel">
-        <span className="filter-label"><Filter size={14} strokeWidth={1.9} /> Queue</span>
+        <span className="filter-label"><Filter size={16} strokeWidth={1.5} /> Queue</span>
         <div className="filter-group">
           {statuses.map((status) => (
             <button key={status} className={`chip ${statusFilter === status ? "active" : ""}`} onClick={() => setStatusFilter(status)}>
@@ -281,7 +309,7 @@ export function SignalsView({
         </div>
       </div>
 
-      <Panel title={`${filtered.length} report${filtered.length === 1 ? "" : "s"}`} subtitle="Repeat confirmations increase the weight of a report in the signal volume chart">
+      <Panel title={`${filtered.length} report${filtered.length === 1 ? "" : "s"}`} subtitle="Confirmations raise report weight in the 12-hour volume chart">
         {filtered.length ? (
           <SignalList
             signals={filtered}
@@ -290,25 +318,31 @@ export function SignalsView({
             onSelectIncident={onSelectIncident}
           />
         ) : (
-          <EmptyState icon={<RadioTower size={22} strokeWidth={1.6} />} title="Queue is clear" detail="No reports match this filter." />
+          <EmptyState icon={<RadioTower size={18} strokeWidth={1.5} />} title="Queue is clear" detail="No reports match this filter" />
         )}
       </Panel>
     </div>
   );
 }
 
-export function ActivityView({ activity }: { activity: Activity[] }) {
+export function ActivityView({
+  activity,
+  connection = "demo",
+}: {
+  activity: Activity[];
+  connection?: ConnectionState;
+}) {
   return (
     <div className="view-stack">
       <div className="view-intro">
         <div>
-          <span className="view-kicker">EVENT STREAM</span>
-          <h2>Everything that happened, as it happened</h2>
-          <p>Operations changes, field reports, commits, deployments and escalations in one timeline.</p>
+          <span className="view-kicker">Event stream</span>
+          <h2>Operations and deployment timeline</h2>
+          <p>Incident updates, field reports, commits, deployments and escalations in one stream</p>
         </div>
       </div>
-      <Panel title="Live event timeline" subtitle="Powered by Supabase Realtime · postgres_changes on public.activity">
-        <ActivityStream activity={activity} showFilters />
+      <Panel title="Live event timeline" subtitle="Supabase Realtime · postgres_changes on public.activity">
+        <ActivityStream activity={activity} showFilters connection={connection} />
       </Panel>
     </div>
   );
@@ -319,9 +353,9 @@ export function EngineeringView() {
     <div className="view-stack">
       <div className="view-intro">
         <div>
-          <span className="view-kicker">SYSTEM HEALTH</span>
-          <h2>How Relay is wired together</h2>
-          <p>Every connector is live: source control, hosting, realtime data and issue tracking.</p>
+          <span className="view-kicker">System health</span>
+          <h2>Console wiring and verification</h2>
+          <p>Source control, hosting, realtime database and issue escalation</p>
         </div>
       </div>
       <DeliveryPipeline />

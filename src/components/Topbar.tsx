@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell, Menu, Plus, Radio, Search, Settings2 } from "lucide-react";
+import { Bell, Menu, Plus, Search } from "lucide-react";
 import { CONSTANTS } from "../lib/config";
 import { formatClock } from "../lib/format";
 import type { ConnectionState } from "../lib/store";
 import type { ViewId } from "../lib/types";
 
 const TITLES: Record<ViewId, { title: string; crumb: string }> = {
-  overview: { title: "Overview", crumb: "Operations / Situation room" },
-  incidents: { title: "Incidents", crumb: "Operations / Command board" },
-  signals: { title: "Field signals", crumb: "Operations / Public reports" },
-  activity: { title: "Activity", crumb: "Operations / Event stream" },
-  engineering: { title: "Engineering", crumb: "System / Delivery pipeline" },
+  overview: { title: "Overview", crumb: `Operations · ${CONSTANTS.region}` },
+  incidents: { title: "Incidents", crumb: `Operations · ${CONSTANTS.region}` },
+  signals: { title: "Field signals", crumb: `Operations · ${CONSTANTS.region}` },
+  activity: { title: "Activity", crumb: `Operations · ${CONSTANTS.region}` },
+  engineering: { title: "Engineering", crumb: "System · Delivery pipeline" },
 };
 
 export function Topbar({
@@ -20,7 +20,6 @@ export function Topbar({
   onMenu,
   onNewIncident,
   onNewSignal,
-  onSettings,
   onNotifications,
   connection,
   unread,
@@ -60,16 +59,12 @@ export function Topbar({
     <header className="topbar">
       <div className="topbar-left">
         <button className="icon-btn menu-btn" onClick={onMenu} aria-label="Open navigation">
-          <Menu size={19} strokeWidth={1.8} />
+          <Menu size={16} strokeWidth={1.5} />
         </button>
         <div className="topbar-titles">
           <span className="crumb">{TITLES[view].crumb}</span>
           <h1>{TITLES[view].title}</h1>
         </div>
-        <span className="region-tag">
-          <Radio size={13} strokeWidth={2} />
-          {CONSTANTS.region}
-        </span>
       </div>
 
       <div className="topbar-right">
@@ -77,17 +72,17 @@ export function Topbar({
           className={`connection-chip ${connection === "live" ? "on" : connection === "demo" ? "demo" : ""}`}
           title={`Realtime link: ${connection}`}
         >
-          <span className={`pulse-dot ${connection === "live" ? "on" : connection === "demo" ? "demo" : "waiting"}`} />
-          {connection === "live" ? "LIVE" : connection === "demo" ? "DEMO" : "LINKING"}
+          <span className={`status-dot ${connection === "live" ? "on" : connection === "demo" ? "demo" : "waiting"}`} />
+          {connection === "live" ? "Live" : connection === "demo" ? "Demo" : "Linking"}
         </span>
         <div className="search-wrap">
-          <Search size={15} strokeWidth={1.9} />
+          <Search size={16} strokeWidth={1.5} />
           <input
             ref={searchRef}
             className="search-input"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search incidents, signals, locations…"
+            placeholder="Search"
             aria-label="Search board"
           />
           <kbd>/</kbd>
@@ -97,18 +92,15 @@ export function Topbar({
           <span className="clock-zone">IST</span>
         </div>
         <button className="icon-btn notification-btn" onClick={onNotifications} aria-label="Open activity stream">
-          <Bell size={18} strokeWidth={1.8} />
+          <Bell size={16} strokeWidth={1.5} />
           {unread > 0 && <span className="notification-dot" />}
         </button>
-        <button className="icon-btn desktop-settings" onClick={onSettings} aria-label="Settings">
-          <Settings2 size={18} strokeWidth={1.8} />
-        </button>
         <button className="btn btn-quiet new-signal-btn" onClick={onNewSignal}>
-          <Plus size={15} strokeWidth={2.2} />
+          <Plus size={16} strokeWidth={1.5} />
           <span>Field signal</span>
         </button>
         <button className="btn btn-primary" onClick={onNewIncident}>
-          <Plus size={15} strokeWidth={2.2} />
+          <Plus size={16} strokeWidth={1.5} />
           <span>New incident</span>
         </button>
       </div>

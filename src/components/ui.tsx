@@ -1,6 +1,18 @@
-import type { ReactNode } from "react";
+import {
+  Children,
+  isValidElement,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import {
   CarFront,
+  Check,
+  ChevronDown,
   CircleDot,
   CloudRain,
   Droplets,
@@ -104,7 +116,7 @@ export function CategoryIcon({
       className={`category-icon category-${category} ${className}`}
       title={categoryLabel[category]}
     >
-      <Icon size={size} strokeWidth={1.9} />
+      <Icon size={size} strokeWidth={1.5} />
     </span>
   );
 }
@@ -120,7 +132,7 @@ const sourceIcon: Record<ActivitySource, LucideIcon> = {
 
 export function SourceIcon({
   source,
-  size = 15,
+  size = 16,
 }: {
   source: ActivitySource;
   size?: number;
@@ -128,15 +140,15 @@ export function SourceIcon({
   const Icon = sourceIcon[source] ?? CircleDot;
   return (
     <span className={`source-icon source-${source}`}>
-      <Icon size={size} strokeWidth={1.9} />
+      <Icon size={size} strokeWidth={1.5} />
     </span>
   );
 }
 
 export function Avatar({
   name,
-  color = "#3fd8a4",
-  size = 30,
+  color = "#4cc38a",
+  size = 32,
   className = "",
 }: {
   name: string;
@@ -150,14 +162,128 @@ export function Avatar({
       style={{
         width: size,
         height: size,
-        fontSize: Math.max(9, size * 0.34),
-        color,
-        borderColor: `${color}55`,
-        background: `${color}12`,
+        fontSize: Math.max(11, Math.round(size * 0.36)),
+        color: "#ededed",
+        borderColor: "rgba(237, 237, 237, 0.14)",
+        background: "#232325",
       }}
       title={name}
     >
       {initials(name)}
+      <span
+        className="avatar-dot"
+        style={{ background: color }}
+        aria-hidden="true"
+      />
+    </span>
+  );
+}
+
+interface OptionItem {
+  value: string;
+  label: ReactNode;
+}
+
+function collectOptions(children: ReactNode): OptionItem[] {
+  const items: OptionItem[] = [];
+  Children.forEach(children, (child) => {
+    if (!isValidElement(child)) return;
+    const el = child as ReactElement<{ value?: string | number; children?: ReactNode }>;
+    if (el.type === "option") {
+      items.push({
+        value: el.props.value !== undefined ? String(el.props.value) : String(el.props.children ?? ""),
+        label: el.props.children,
+      });
+    } else if (el.props.children) {
+      items.push(...collectOptions(el.props.children));
+    }
+  });
+  return items;
+}
+
+export function Select({
+  className = "",
+  compact = false,
+  value,
+  onChange,
+  children,
+  "aria-label": ariaLabel,
+}: {
+  className?: string;
+  compact?: boolean;
+  value?: string | number;
+  onChange?: (event: ChangeEvent<HTMLSelectElement>) => void;
+  children: ReactNode;
+  "aria-label"?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLSpanElement>(null);
+  const listId = useId();
+  const options = collectOptions(children);
+  const currentValue = value !== undefined ? String(value) : options[0]?.value ?? "";
+  const selected = options.find((o) => o.value === currentValue) ?? options[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const pick = (nextValue: string) => {
+    setOpen(false);
+    if (nextValue === currentValue || !onChange) return;
+    onChange({ target: { value: nextValue }, currentTarget: { value: nextValue } } as ChangeEvent<HTMLSelectElement>);
+  };
+
+  return (
+    <span ref={wrapRef} className={`select-wrap ${compact ? "select-wrap-compact" : ""} ${className}`}>
+      <button
+        type="button"
+        className={`select select-trigger ${compact ? "select-compact" : ""} ${open ? "open" : ""}`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-label={ariaLabel}
+        onClick={() => setOpen((was) => !was)}
+      >
+        <span className="select-value">{selected?.label ?? ""}</span>
+        <ChevronDown className="select-chevron" size={16} strokeWidth={1.5} aria-hidden="true" />
+      </button>
+      {open && (
+        <div id={listId} role="listbox" className="select-menu">
+          {options.map((opt) => {
+            const isSelected = opt.value === currentValue;
+            return (
+              <button
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                key={opt.value}
+                className={`select-option ${isSelected ? "selected" : ""}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  pick(opt.value);
+                }}
+              >
+                <span className="select-option-label">{opt.label}</span>
+                {isSelected && <Check size={14} strokeWidth={1.5} aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </span>
   );
 }
@@ -256,7 +382,7 @@ export function ModalShell({
 
 function XIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
       <path d="M18 6 6 18M6 6l12 12" />
     </svg>
   );
@@ -282,26 +408,106 @@ export function EmptyState({
 
 export function Sparkline({
   data,
-  color = "#3fd8a4",
+  color = "#4cc38a",
   height = 72,
+  width = 320,
+  showGrid = false,
 }: {
   data: number[];
   color?: string;
   height?: number;
+  width?: number;
+  showGrid?: boolean;
 }) {
-  const width = 320;
+  const padTop = showGrid ? 12 : 6;
+  const padBottom = showGrid ? 12 : 6;
+  const padLeft = showGrid ? 32 : 0;
+  const padRight = showGrid ? 8 : 0;
+  const plotW = Math.max(1, width - padLeft - padRight);
+  const plotH = Math.max(1, height - padTop - padBottom);
   const max = Math.max(1, ...data);
-  const step = width / Math.max(1, data.length - 1);
-  const points = data.map((value, index) => [index * step, height - (value / max) * (height - 12) - 6]);
-  const line = points.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
-  const area = `${line} L${width} ${height} L0 ${height} Z`;
+  const step = plotW / Math.max(1, data.length - 1);
+  const points = data.map((value, index) => [
+    padLeft + index * step,
+    padTop + plotH - (value / max) * plotH,
+  ]);
+  const line = points
+    .map(([x, y], i) => `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`)
+    .join(" ");
+  const baselineY = padTop + plotH;
+  const area = `${line} L${(padLeft + plotW).toFixed(1)} ${baselineY.toFixed(1)} L${padLeft.toFixed(1)} ${baselineY.toFixed(1)} Z`;
+
+  const gridLevels = showGrid ? [0, 0.5, 1] : [];
+
   return (
-    <svg className="sparkline" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label="Field signal volume over the last 12 hours">
-      <path d={area} fill={color} opacity="0.10" />
-      <path d={line} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-      {points.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="2.4" fill={color} opacity={i === points.length - 1 ? 1 : 0.35} />
-      ))}
+    <svg
+      className="sparkline"
+      viewBox={`0 0 ${width} ${height}`}
+      preserveAspectRatio={showGrid ? "xMidYMid meet" : "none"}
+      role="img"
+      aria-label="Field signal volume over the last 12 hours"
+    >
+      {showGrid && (
+        <defs>
+          <linearGradient id="relay-signal-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={color} stopOpacity="0.18" />
+            <stop offset="100%" stopColor={color} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+      )}
+      {gridLevels.map((ratio) => {
+        const y = padTop + plotH * (1 - ratio);
+        const label = Math.round(max * ratio);
+        return (
+          <g key={ratio}>
+            <line
+              x1={padLeft}
+              y1={y}
+              x2={padLeft + plotW}
+              y2={y}
+              stroke="rgba(237, 237, 237, 0.08)"
+              strokeDasharray={ratio === 0 ? undefined : "3 3"}
+              strokeWidth="1"
+            />
+            <text
+              x={padLeft - 8}
+              y={y + 4}
+              textAnchor="end"
+              fill="#85858b"
+              fontSize="11"
+              fontFamily="var(--mono)"
+            >
+              {label}
+            </text>
+          </g>
+        );
+      })}
+      <path d={area} fill={showGrid ? "url(#relay-signal-fill)" : color} opacity={showGrid ? 1 : 0.12} />
+      <path
+        d={line}
+        fill="none"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+      {points.map(([x, y], i) => {
+        const isLast = i === points.length - 1;
+        const isPeak = data[i] === max && max > 0;
+        return (
+          <circle
+            key={i}
+            cx={x}
+            cy={y}
+            r={showGrid ? (isLast || isPeak ? 4 : 2.5) : 2.4}
+            fill={isLast || isPeak ? color : "#19191b"}
+            stroke={color}
+            strokeWidth={showGrid ? 1.5 : 0}
+            opacity={showGrid ? 1 : isLast ? 1 : 0.4}
+          />
+        );
+      })}
     </svg>
   );
 }

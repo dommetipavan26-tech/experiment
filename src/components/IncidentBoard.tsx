@@ -39,30 +39,36 @@ function IncidentCard({
       <div className="card-meta">
         <CategoryIcon category={incident.category} size={14} />
         <span className="card-location" title={incident.location || incident.district}>
-          <MapPin size={12} strokeWidth={1.9} />
-          {incident.location || incident.district}
+          <MapPin size={14} strokeWidth={1.5} />
+          <span>{incident.location || incident.district}</span>
         </span>
       </div>
       <div className="card-foot">
-        <span className="card-owner">
-          <UserRound size={12} strokeWidth={1.9} />
-          {incident.assignee}
+        <span className="card-owner" title={incident.assignee}>
+          <UserRound size={14} strokeWidth={1.5} />
+          <span>{incident.assignee}</span>
         </span>
         <span className="card-time">
-          <Clock3 size={12} strokeWidth={1.9} />
-          {durationLabel(incident.created_at)}
+          <Clock3 size={14} strokeWidth={1.5} />
+          <span>{durationLabel(incident.created_at)}</span>
         </span>
       </div>
-      <div className="card-extras">
-        {linked > 0 && <span className="card-linked">{linked} linked signal{linked > 1 ? "s" : ""}</span>}
-        {incident.linear_id && (
-          <span className="card-linear">
-            <Layers size={12} strokeWidth={1.9} />
-            {incident.linear_id}
-          </span>
-        )}
-        <ArrowUpRight className="card-open" size={14} strokeWidth={1.9} />
-      </div>
+      {(linked > 0 || incident.linear_id) && (
+        <div className="card-extras">
+          {linked > 0 && (
+            <span className="card-linked">
+              {linked} linked signal{linked > 1 ? "s" : ""}
+            </span>
+          )}
+          {incident.linear_id && (
+            <span className="card-linear">
+              <Layers size={14} strokeWidth={1.5} />
+              {incident.linear_id}
+            </span>
+          )}
+          <ArrowUpRight className="card-open" size={14} strokeWidth={1.5} />
+        </div>
+      )}
     </article>
   );
 }
@@ -132,7 +138,7 @@ export function IncidentBoard({
               )}
               {limitPerColumn && all.length > limitPerColumn && (
                 <button className="board-more" onClick={onViewAll}>
-                  +{all.length - limitPerColumn} more in this column
+                  +{all.length - limitPerColumn} more in {statusLabel[status].toLowerCase()}
                 </button>
               )}
             </div>
@@ -142,9 +148,9 @@ export function IncidentBoard({
       {incidents.length === 0 && (
         <div className="board-full-empty">
           <EmptyState
-            icon={<Layers size={22} strokeWidth={1.6} />}
+            icon={<Layers size={18} strokeWidth={1.5} />}
             title="No incidents match these filters"
-            detail="Try clearing the search or changing the severity filter."
+            detail="Clear the search or adjust the severity filter"
           />
         </div>
       )}
