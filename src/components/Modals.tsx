@@ -13,7 +13,7 @@ import { CONFIG, CONSTANTS } from "../lib/config";
 import { categoryLabel, severityLabel } from "../lib/format";
 import { useRelay } from "../lib/store";
 import type { Category, Incident, Severity } from "../lib/types";
-import { Field, ModalShell } from "./ui";
+import { Field, ModalShell, Select } from "./ui";
 
 const categories = CONSTANTS.categories;
 const severities: Severity[] = ["critical", "high", "medium", "low"];
@@ -48,14 +48,14 @@ export function NewIncidentModal({ onClose }: { onClose: () => void }) {
   return (
     <ModalShell
       title="Open a new incident"
-      subtitle="Every connected console sees this incident immediately."
+      subtitle="Connected consoles see this incident immediately"
       onClose={onClose}
       width={600}
       footer={
         <>
           <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
           <button className="btn btn-primary" onClick={() => void submit()} disabled={!title.trim() || busy}>
-            {busy ? "Opening…" : "Open incident"}
+            {busy ? "Opening" : "Open incident"}
           </button>
         </>
       }
@@ -66,7 +66,7 @@ export function NewIncidentModal({ onClose }: { onClose: () => void }) {
             className="input"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
-            placeholder="e.g. Feeder outage near Rayapudi"
+            placeholder="Feeder outage near Rayapudi"
             autoFocus
           />
         </Field>
@@ -76,29 +76,29 @@ export function NewIncidentModal({ onClose }: { onClose: () => void }) {
             rows={3}
             value={summary}
             onChange={(event) => setSummary(event.target.value)}
-            placeholder="What happened, who is affected, and what is already in motion?"
+            placeholder="Scope, impact and active response"
           />
         </Field>
         <Field label="Category">
-          <select className="select" value={category} onChange={(event) => setCategory(event.target.value as Category)}>
+          <Select value={category} onChange={(event) => setCategory(event.target.value as Category)}>
             {categories.map((c) => <option key={c} value={c}>{categoryLabel[c]}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="Severity">
-          <select className="select" value={severity} onChange={(event) => setSeverity(event.target.value as Severity)}>
+          <Select value={severity} onChange={(event) => setSeverity(event.target.value as Severity)}>
             {severities.map((s) => <option key={s} value={s}>{severityLabel[s]}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="District">
-          <select className="select" value={district} onChange={(event) => setDistrict(event.target.value)}>
+          <Select value={district} onChange={(event) => setDistrict(event.target.value)}>
             {CONSTANTS.districts.map((d) => <option key={d} value={d}>{d}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="Assigned to">
           <input className="input" value={assignee} onChange={(event) => setAssignee(event.target.value)} placeholder={identity.name} />
         </Field>
         <Field label="Location" className="span-2">
-          <input className="input" value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Street, junction, substation or landmark" />
+          <input className="input" value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Street, junction or substation" />
         </Field>
       </div>
     </ModalShell>
@@ -141,50 +141,50 @@ export function NewSignalModal({
   return (
     <ModalShell
       title="Submit a field signal"
-      subtitle="Citizen and field reports land in the live intake queue."
+      subtitle="Citizen and field reports land in the live intake queue"
       onClose={onClose}
       width={600}
       footer={
         <>
           <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
           <button className="btn btn-primary" onClick={() => void submit()} disabled={!title.trim() || busy}>
-            {busy ? "Submitting…" : "Submit signal"}
+            {busy ? "Submitting" : "Submit signal"}
           </button>
         </>
       }
     >
       <div className="form-grid">
-        <Field label="What did you observe?" className="span-2">
-          <input className="input" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. No supply since 06:10 in Rayapudi" autoFocus />
+        <Field label="Observation" className="span-2">
+          <input className="input" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="No supply since 06:10 in Rayapudi" autoFocus />
         </Field>
         <Field label="Additional detail" className="span-2">
-          <textarea className="textarea" rows={3} value={detail} onChange={(event) => setDetail(event.target.value)} placeholder="Add any context that helps the duty operator triage this report." />
+          <textarea className="textarea" rows={3} value={detail} onChange={(event) => setDetail(event.target.value)} placeholder="Context that helps the duty operator triage" />
         </Field>
         <Field label="Category">
-          <select className="select" value={category} onChange={(event) => setCategory(event.target.value as Category)}>
+          <Select value={category} onChange={(event) => setCategory(event.target.value as Category)}>
             {categories.map((c) => <option key={c} value={c}>{categoryLabel[c]}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="Severity">
-          <select className="select" value={severity} onChange={(event) => setSeverity(event.target.value as Severity)}>
+          <Select value={severity} onChange={(event) => setSeverity(event.target.value as Severity)}>
             {severities.map((s) => <option key={s} value={s}>{severityLabel[s]}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="District">
-          <select className="select" value={district} onChange={(event) => setDistrict(event.target.value)}>
+          <Select value={district} onChange={(event) => setDistrict(event.target.value)}>
             {CONSTANTS.districts.map((d) => <option key={d} value={d}>{d}</option>)}
-          </select>
+          </Select>
         </Field>
         <Field label="Location">
           <input className="input" value={location} onChange={(event) => setLocation(event.target.value)} placeholder="Street or landmark" />
         </Field>
-        <Field label="Link to incident" className="span-2" hint="Optional — attach this report to an ongoing incident.">
-          <select className="select" value={incidentId} onChange={(event) => setIncidentId(event.target.value)}>
+        <Field label="Link to incident" className="span-2" hint="Optional — attach this report to an active incident">
+          <Select value={incidentId} onChange={(event) => setIncidentId(event.target.value)}>
             <option value="">No linked incident</option>
             {incidents
               .filter((i) => i.status !== "resolved")
               .map((i) => <option key={i.id} value={i.id}>{i.code} · {i.title}</option>)}
-          </select>
+          </Select>
         </Field>
       </div>
     </ModalShell>
@@ -209,22 +209,22 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   const save = () => {
     setIdentity({ name: name.trim() || "Control desk", role });
     setLinearKey(key.trim());
-    notify({ tone: "success", title: "Settings saved", detail: "Your presence and escalation settings are updated." });
+    notify({ tone: "success", title: "Settings saved", detail: "Presence and escalation settings updated" });
     onClose();
   };
 
   const connections = [
-    { icon: Database, label: "Supabase", value: `${CONSTANTS.projectRef} · ap-south-1`, tone: "teal" },
-    { icon: Radio, label: "Realtime", value: connection === "live" ? "Streaming · 4 tables" : connection, tone: "sky" },
-    { icon: Server, label: "Vercel", value: `${CONSTANTS.vercelProject} · production`, tone: "amber" },
-    { icon: GitBranch, label: "GitHub", value: `${CONFIG.githubRepo} · main`, tone: "muted" },
-    { icon: Layers, label: "Linear", value: `Team ${CONFIG.linearTeamKey} · escalation`, tone: "coral" },
+    { icon: Database, label: "Supabase", value: `${CONSTANTS.projectRef} · ap-south-1` },
+    { icon: Radio, label: "Realtime", value: connection === "live" ? "Streaming · 4 tables" : connection },
+    { icon: Server, label: "Vercel", value: `${CONSTANTS.vercelProject} · production` },
+    { icon: GitBranch, label: "GitHub", value: `${CONFIG.githubRepo} · main` },
+    { icon: Layers, label: "Linear", value: `Team ${CONFIG.linearTeamKey} · escalation` },
   ];
 
   return (
     <ModalShell
       title="Console settings"
-      subtitle="Your operator identity, escalation key and connected systems."
+      subtitle="Operator identity, escalation key and connected systems"
       onClose={onClose}
       width={620}
       footer={
@@ -236,7 +236,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
     >
       <div className="settings-section">
         <div className="settings-heading">
-          <ShieldCheck size={16} strokeWidth={1.9} />
+          <ShieldCheck size={16} strokeWidth={1.5} />
           <span>Operator identity</span>
         </div>
         <div className="form-grid">
@@ -244,22 +244,22 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
             <input className="input" value={name} onChange={(event) => setName(event.target.value)} />
           </Field>
           <Field label="Role">
-            <select className="select" value={role} onChange={(event) => setRole(event.target.value)}>
+            <Select value={role} onChange={(event) => setRole(event.target.value)}>
               {CONSTANTS.roles.map((r) => <option key={r} value={r}>{r}</option>)}
-            </select>
+            </Select>
           </Field>
         </div>
         <p className="settings-hint">
-          {presence.length} responder{presence.length === 1 ? "" : "s"} currently visible on the console. Presence updates as soon as you save.
+          {presence.length} responder{presence.length === 1 ? "" : "s"} currently visible on the console. Presence updates on save.
         </p>
       </div>
 
       <div className="settings-section">
         <div className="settings-heading">
-          <KeyRound size={16} strokeWidth={1.9} />
+          <KeyRound size={16} strokeWidth={1.5} />
           <span>Linear API key</span>
           <span className={`settings-key-state ${key.trim() ? "on" : ""}`}>
-            {key.trim() ? "CONFIGURED" : "NOT SET"}
+            {key.trim() ? "Configured" : "Not set"}
           </span>
         </div>
         <Field
@@ -271,35 +271,35 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
             type="password"
             value={key}
             onChange={(event) => setKey(event.target.value)}
-            placeholder="lin_api_…"
+            placeholder="lin_api_..."
             autoComplete="off"
           />
         </Field>
         <div className="key-test-row">
           <button className="btn btn-quiet" onClick={() => void testKey()} disabled={!key.trim() || verifying}>
-            {verifying ? "Checking…" : "Test connection"}
+            {verifying ? "Checking" : "Test connection"}
           </button>
           {verifyResult && (
             <span className={`key-test-result ${verifyResult.ok ? "ok" : "bad"}`}>{verifyResult.message}</span>
           )}
         </div>
-        <a className="text-link with-icon" href="https://linear.app/settings/api" target="_blank" rel="noreferrer">
-          Open Linear API settings <ArrowUpRight size={13} strokeWidth={2} />
+        <a className="text-link with-icon settings-api-link" href="https://linear.app/settings/api" target="_blank" rel="noreferrer">
+          Open Linear API settings <ArrowUpRight size={14} strokeWidth={1.5} />
         </a>
       </div>
 
       <div className="settings-section">
         <div className="settings-heading">
-          <Server size={16} strokeWidth={1.9} />
+          <Server size={16} strokeWidth={1.5} />
           <span>Connected systems</span>
-          <span className={`settings-live ${isLive ? "on" : ""}`}>{isLive ? "LIVE" : "DEMO"}</span>
+          <span className={`settings-live ${isLive ? "on" : ""}`}>{isLive ? "Live" : "Demo"}</span>
         </div>
         <div className="connection-rows">
           {connections.map((item) => {
             const Icon = item.icon;
             return (
               <div className="connection-row" key={item.label}>
-                <span className={`connection-icon tone-${item.tone}`}><Icon size={15} strokeWidth={1.9} /></span>
+                <span className="connection-icon"><Icon size={16} strokeWidth={1.5} /></span>
                 <span className="connection-name">{item.label}</span>
                 <span className="connection-value">{item.value}</span>
               </div>

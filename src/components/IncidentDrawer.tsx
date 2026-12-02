@@ -11,7 +11,7 @@ import {
 import { categoryLabel, durationLabel, formatTime, statusLabel, statusOrder } from "../lib/format";
 import { useRelay } from "../lib/store";
 import type { Category, Incident, IncidentUpdate, Severity, Signal } from "../lib/types";
-import { CategoryIcon, Field, SeverityBadge } from "./ui";
+import { CategoryIcon, Field, Select, SeverityBadge } from "./ui";
 
 const severities: Severity[] = ["critical", "high", "medium", "low"];
 
@@ -61,7 +61,7 @@ export function IncidentDrawer({
     setEscalating(true);
     setEscalationError(null);
     const result = await actions.escalate(incident);
-    if (!result.ok) setEscalationError(result.error ?? "Escalation failed.");
+    if (!result.ok) setEscalationError(result.error ?? "Escalation failed");
     setEscalating(false);
   };
 
@@ -79,7 +79,7 @@ export function IncidentDrawer({
             <span className="drawer-code">{incident.code}</span>
             <SeverityBadge severity={incident.severity} />
             <button className="icon-btn drawer-close" onClick={onClose} aria-label="Close incident detail">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
             </button>
@@ -103,7 +103,7 @@ export function IncidentDrawer({
             </div>
             <div className="fact">
               <span className="fact-label">Open for</span>
-              <span className="fact-value"><Clock3 size={13} />{durationLabel(incident.created_at)}</span>
+              <span className="fact-value"><Clock3 size={14} strokeWidth={1.5} />{durationLabel(incident.created_at)}</span>
             </div>
             <div className="fact">
               <span className="fact-label">Opened at</span>
@@ -111,7 +111,7 @@ export function IncidentDrawer({
             </div>
             <div className="fact fact-wide">
               <span className="fact-label">Location</span>
-              <span className="fact-value"><MapPin size={13} />{incident.location || "Not specified"}</span>
+              <span className="fact-value"><MapPin size={14} strokeWidth={1.5} />{incident.location || "Not specified"}</span>
             </div>
             <div className="fact fact-wide">
               <span className="fact-label">Reported by</span>
@@ -140,7 +140,7 @@ export function IncidentDrawer({
             <h3 className="section-heading">Assignment</h3>
             <div className="inline-form">
               <div className="input-with-icon">
-                <UserRound size={15} strokeWidth={1.9} />
+                <UserRound size={16} strokeWidth={1.5} />
                 <input
                   className="input"
                   value={assignee}
@@ -163,8 +163,7 @@ export function IncidentDrawer({
             </div>
             <div className="severity-row">
               <Field label="Severity">
-                <select
-                  className="select"
+                <Select
                   value={incident.severity}
                   onChange={(event) =>
                     void actions.updateIncident(incident.id, {
@@ -177,9 +176,9 @@ export function IncidentDrawer({
                       {severity[0].toUpperCase() + severity.slice(1)}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
-              <div className="severity-hint">Changes sync to every connected console instantly.</div>
+              <div className="severity-hint">Changes sync to connected consoles</div>
             </div>
           </section>
 
@@ -187,23 +186,23 @@ export function IncidentDrawer({
             <h3 className="section-heading">Linear escalation</h3>
             {incident.linear_id ? (
               <a className="linear-linked" href={incident.linear_url ?? "#"} target="_blank" rel="noreferrer">
-                <Layers size={16} strokeWidth={1.9} />
+                <Layers size={16} strokeWidth={1.5} />
                 <span>
                   <strong>{incident.linear_id}</strong>
                   <small>Tracked in Linear · open issue</small>
                 </span>
-                <ExternalLink size={15} strokeWidth={1.9} />
+                <ExternalLink size={16} strokeWidth={1.5} />
               </a>
             ) : (
               <div className="escalate-box">
-                <p>Create a tracked issue in Linear with this incident's details, severity and location.</p>
+                <p>Create a tracked issue in Linear with this incident's details, severity and location</p>
                 <button className="btn btn-primary btn-block" onClick={() => void escalate()} disabled={escalating}>
-                  {escalating ? "Creating issue…" : "Escalate to Linear"}
-                  {!escalating && <ArrowUpRight size={15} strokeWidth={2} />}
+                  {escalating ? "Creating issue" : "Escalate to Linear"}
+                  {!escalating && <ArrowUpRight size={16} strokeWidth={1.5} />}
                 </button>
                 {escalationError && <p className="inline-error">{escalationError}</p>}
                 {!linearKey && (
-                  <button className="text-link" onClick={onOpenSettings}>
+                  <button className="text-link escalate-settings-link" onClick={onOpenSettings}>
                     Add a Linear API key in Settings
                   </button>
                 )}
@@ -222,13 +221,13 @@ export function IncidentDrawer({
                 rows={2}
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
-                placeholder={`Add an update as ${identity.name}…`}
+                placeholder={`Add update as ${identity.name}`}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) void submitNote();
                 }}
               />
               <button className="btn btn-primary note-send" onClick={() => void submitNote()} disabled={!note.trim() || saving}>
-                <Send size={14} strokeWidth={2} /> Post
+                <Send size={14} strokeWidth={1.5} /> Post
               </button>
             </div>
             <div className="timeline">
@@ -243,7 +242,7 @@ export function IncidentDrawer({
                   </div>
                 </div>
               ))}
-              {timeline.length === 0 && <p className="timeline-empty">No updates yet. Post the first one above.</p>}
+              {timeline.length === 0 && <p className="timeline-empty">No updates yet</p>}
             </div>
           </section>
         </div>

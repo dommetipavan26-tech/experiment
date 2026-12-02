@@ -11,13 +11,13 @@ export function Toasts() {
           toast.tone === "success" ? Check : toast.tone === "error" ? CircleAlert : Info;
         return (
           <div className={`toast toast-${toast.tone}`} key={toast.id}>
-            <span className="toast-icon"><Icon size={15} strokeWidth={2.1} /></span>
+            <span className="toast-icon"><Icon size={16} strokeWidth={1.5} /></span>
             <div className="toast-copy">
               <strong>{toast.title}</strong>
               {toast.detail && <span>{toast.detail}</span>}
             </div>
             <button className="toast-close" onClick={() => dismissToast(toast.id)} aria-label="Dismiss">
-              <X size={14} strokeWidth={2} />
+              <X size={14} strokeWidth={1.5} />
             </button>
           </div>
         );

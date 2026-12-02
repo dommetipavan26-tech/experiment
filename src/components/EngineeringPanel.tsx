@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
+  ArrowRight,
   ArrowUpRight,
   Check,
   Database,
@@ -28,7 +29,6 @@ const pipeline = [
     role: "Source of truth",
     detail: `${CONFIG.githubRepo} · main`,
     href: CONSTANTS.githubUrl,
-    tone: "muted",
   },
   {
     icon: Triangle,
@@ -36,7 +36,6 @@ const pipeline = [
     role: "Production hosting",
     detail: `${CONSTANTS.vercelProject} · auto-deploy`,
     href: CONFIG.productionUrl,
-    tone: "amber",
   },
   {
     icon: Database,
@@ -44,15 +43,13 @@ const pipeline = [
     role: "Realtime data",
     detail: `${CONSTANTS.projectRef} · ap-south-1`,
     href: "https://supabase.com/dashboard",
-    tone: "teal",
   },
   {
     icon: Layers,
     name: "Linear",
-    role: "Escalation + tracking",
+    role: "Escalation and tracking",
     detail: `Team ${CONFIG.linearTeamKey} · issues`,
     href: CONSTANTS.linearProjectUrl,
-    tone: "sky",
   },
 ] as const;
 
@@ -60,10 +57,10 @@ export function DeliveryPipeline() {
   return (
     <Panel
       title="Delivery pipeline"
-      subtitle="Four connected systems, one live operational loop"
+      subtitle="Four connected systems in one operational loop"
       actions={
         <a className="text-link with-icon" href={CONSTANTS.linearProjectUrl} target="_blank" rel="noreferrer">
-          Linear project <ArrowUpRight size={13} strokeWidth={2} />
+          Linear project <ArrowUpRight size={14} strokeWidth={1.5} />
         </a>
       }
     >
@@ -73,22 +70,26 @@ export function DeliveryPipeline() {
           return (
             <div className="pipeline-step" key={step.name}>
               <a className="pipeline-card" href={step.href} target="_blank" rel="noreferrer">
-                <span className={`pipeline-icon tone-${step.tone}`}><Icon size={19} strokeWidth={1.9} /></span>
+                <span className="pipeline-icon"><Icon size={16} strokeWidth={1.5} /></span>
                 <span className="pipeline-label">{step.role}</span>
                 <strong>{step.name}</strong>
                 <span className="pipeline-detail">{step.detail}</span>
-                <ExternalLink size={13} strokeWidth={1.9} className="pipeline-ext" />
+                <ExternalLink size={14} strokeWidth={1.5} className="pipeline-ext" />
               </a>
-              {index < pipeline.length - 1 && <span className="pipeline-link"><ArrowUpRight size={13} strokeWidth={2} /></span>}
+              {index < pipeline.length - 1 && (
+                <span className="pipeline-link" aria-hidden="true">
+                  <ArrowRight size={16} strokeWidth={1.5} />
+                </span>
+              )}
             </div>
           );
         })}
       </div>
       <div className="pipeline-footer">
-        <Workflow size={14} strokeWidth={1.9} />
+        <Workflow size={16} strokeWidth={1.5} />
         <span>
           Vercel deployment events are signed and streamed into the Relay activity feed via the{" "}
-          <code>ingest-event</code> Edge Function.
+          <code>ingest-event</code> Edge Function
         </span>
       </div>
     </Panel>
@@ -122,11 +123,13 @@ export function GithubCommitPanel() {
 
   return (
     <Panel
+      className="panel-stretch"
+      bodyClassName="panel-body-stretch"
       title="Recent commits"
-      subtitle={`Live from the GitHub API · ${CONFIG.githubRepo}`}
+      subtitle={`Live from GitHub · ${CONFIG.githubRepo}`}
       actions={
         <button className="icon-btn" onClick={() => void load()} aria-label="Refresh commits" title="Refresh commits">
-          <RefreshCw size={15} strokeWidth={1.9} className={loading ? "spin" : ""} />
+          <RefreshCw size={16} strokeWidth={1.5} className={loading ? "spin" : ""} />
         </button>
       }
     >
@@ -138,16 +141,16 @@ export function GithubCommitPanel() {
               <strong>{commit.message}</strong>
               <small>{commit.author} · {timeAgo(commit.date)}</small>
             </span>
-            <ExternalLink size={13} strokeWidth={1.9} />
+            <ExternalLink size={14} strokeWidth={1.5} />
           </a>
         ))}
-        {loading && commits.length === 0 && <p className="commit-empty">Fetching commit history…</p>}
+        {loading && commits.length === 0 && <p className="commit-empty">Fetching commit history</p>}
         {!loading && error && <p className="commit-empty">GitHub is unavailable right now: {error}</p>}
-        {!loading && !error && commits.length === 0 && <p className="commit-empty">No commits found yet.</p>}
+        {!loading && !error && commits.length === 0 && <p className="commit-empty">No commits found yet</p>}
       </div>
       <div className="commit-footer">
-        <GitBranch size={13} strokeWidth={1.9} />
-        <span>Release branch is merged into <code>main</code>; Vercel builds production from it.</span>
+        <GitBranch size={14} strokeWidth={1.5} />
+        <span>Release branch merges into <code>main</code> and triggers Vercel production builds</span>
       </div>
     </Panel>
   );
@@ -159,16 +162,21 @@ export function IntegrationPanel() {
     { label: "Database", value: `${CONSTANTS.projectRef} · Postgres 17`, detail: "incidents, incident_updates, signals, activity", icon: Database },
     { label: "Realtime", value: "supabase_realtime publication", detail: "postgres_changes + presence channel relay-presence-v1", icon: Workflow },
     { label: "Edge Functions", value: "ingest-event · escalate-linear", detail: "Signature-verified webhooks and Linear issue creation", icon: Server },
-    { label: "Build", value: "Vite + React + TypeScript", detail: `Encrypted VITE_* variables · connection ${connection}`, icon: GitBranch },
+    { label: "Build", value: "Vite + React + TypeScript", detail: `Encrypted VITE_* variables · link ${connection}`, icon: GitBranch },
   ];
   return (
-    <Panel title="Integration detail" subtitle="What is running behind this console">
+    <Panel
+      className="panel-stretch"
+      bodyClassName="panel-body-stretch"
+      title="Integration detail"
+      subtitle="Infrastructure wired behind this console"
+    >
       <div className="integration-rows">
         {rows.map((row) => {
           const Icon = row.icon;
           return (
             <div className="integration-row" key={row.label}>
-              <span className="integration-icon"><Icon size={16} strokeWidth={1.9} /></span>
+              <span className="integration-icon"><Icon size={16} strokeWidth={1.5} /></span>
               <div className="integration-copy">
                 <span className="integration-label">{row.label}</span>
                 <strong>{row.value}</strong>
@@ -187,16 +195,16 @@ export function VerificationPanel() {
   return (
     <Panel
       title="Verification and tester"
-      subtitle="Who checks this release, and what they check"
+      subtitle="Release quality checks and human sign-off"
       actions={
         <a className="text-link with-icon" href={CONSTANTS.linearQaIssueUrl} target="_blank" rel="noreferrer">
-          QA sign-off <ArrowUpRight size={13} strokeWidth={2} />
+          QA sign-off <ArrowUpRight size={14} strokeWidth={1.5} />
         </a>
       }
     >
       <div className="qa-identities">
         <div className="qa-identity">
-          <span className="qa-icon"><FlaskConical size={18} strokeWidth={1.9} /></span>
+          <span className="qa-icon"><FlaskConical size={16} strokeWidth={1.5} /></span>
           <div className="qa-identity-copy">
             <span>Automated tester</span>
             <strong>{CONSTANTS.qaSuite}</strong>
@@ -204,26 +212,26 @@ export function VerificationPanel() {
           </div>
         </div>
         <div className="qa-identity">
-          <span className="qa-icon"><UserRound size={18} strokeWidth={1.9} /></span>
+          <span className="qa-icon"><UserRound size={16} strokeWidth={1.5} /></span>
           <div className="qa-identity-copy">
             <span>Human tester and reviewer</span>
             <strong>{CONFIG.qaReviewer}</strong>
-            <small>Only human member of Linear team {CONFIG.linearTeamKey}; owns the QA sign-off issue.</small>
+            <small>Human member of Linear team {CONFIG.linearTeamKey}; owns the QA sign-off issue.</small>
           </div>
         </div>
       </div>
       <div className="qa-checklist">
         {CONSTANTS.qaChecks.map((item) => (
           <div className="qa-check" key={item}>
-            <Check size={13} strokeWidth={2.2} />
+            <Check size={14} strokeWidth={1.5} />
             <span>{item}</span>
           </div>
         ))}
       </div>
       <div className="qa-footer">
-        <ShieldCheck size={14} strokeWidth={1.9} />
+        <ShieldCheck size={16} strokeWidth={1.5} />
         <span>
-          Release {CONSTANTS.version} · guardrails migration 0002 · realtime link {connection}
+          Release {CONSTANTS.version} · guardrails migration 0002 · link {connection}
         </span>
       </div>
     </Panel>

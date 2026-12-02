@@ -42,6 +42,10 @@ function Console() {
   const unread = state.signals.filter((s) => s.status === "new").length;
 
   useEffect(() => {
+    window.scrollTo?.(0, 0);
+  }, [view]);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setModal(null);
@@ -113,6 +117,7 @@ function Console() {
             <OverviewView
               {...common}
               presence={presence}
+              connection={connection}
               onMove={moveIncident}
               onUpdateSignal={updateSignal}
               onNewSignal={() => setModal("signal")}
@@ -139,16 +144,16 @@ function Console() {
               onNewSignal={() => setModal("signal")}
             />
           )}
-          {view === "activity" && <ActivityView activity={state.activity} />}
+          {view === "activity" && <ActivityView activity={state.activity} connection={connection} />}
           {view === "engineering" && <EngineeringView />}
         </div>
         <footer className="app-footer">
-          <span>Relay · Live Civic Operations</span>
+          <span>Relay · Civic operations</span>
           <span className="footer-sep">·</span>
           <span>Amaravati Capital Region</span>
           <span className="footer-spacer" />
           <span className={`footer-connection ${connection === "live" ? "on" : ""}`}>
-            <span className={`pulse-dot ${connection === "live" ? "on" : connection === "demo" ? "demo" : "waiting"}`} />
+            <span className={`status-dot ${connection === "live" ? "on" : connection === "demo" ? "demo" : "waiting"}`} />
             {connection === "live" ? "Realtime connected" : connection === "demo" ? "Local demo mode" : "Connecting"}
           </span>
         </footer>

@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { Radio } from "lucide-react";
 import { formatTime, sourceLabel, timeAgo } from "../lib/format";
+import type { ConnectionState } from "../lib/store";
 import type { Activity, ActivitySource } from "../lib/types";
-import { EmptyState, SourceIcon } from "./ui";
+import { Avatar, EmptyState, SourceIcon } from "./ui";
 
 const SOURCES: (ActivitySource | "all")[] = [
   "all",
@@ -18,10 +19,12 @@ export function ActivityStream({
   activity,
   limit,
   showFilters = false,
+  connection = "demo",
 }: {
   activity: Activity[];
   limit?: number;
   showFilters?: boolean;
+  connection?: ConnectionState;
 }) {
   const [filter, setFilter] = useState<ActivitySource | "all">("all");
   const sorted = useMemo(
@@ -49,8 +52,8 @@ export function ActivityStream({
         </div>
       )}
       <div className="stream-live">
-        <span className="pulse-dot on" />
-        <span>Streaming live</span>
+        <span className={`status-dot ${connection === "live" ? "on" : "demo"}`} />
+        <span>{connection === "live" ? "Streaming live" : "Local event log"}</span>
         <span className="stream-live-rule" />
         <span>{activity.length} events</span>
       </div>
@@ -61,9 +64,7 @@ export function ActivityStream({
             <div className="activity-content">
               <p className="activity-message">{item.message}</p>
               <div className="activity-meta">
-                <span className={`activity-source source-text-${item.source}`}>
-                  {sourceLabel[item.source]}
-                </span>
+                <span className="activity-source">{sourceLabel[item.source]}</span>
                 <span className="activity-sep">·</span>
                 <span title={formatTime(item.created_at)}>{timeAgo(item.created_at)}</span>
                 <span className="activity-sep">·</span>
@@ -74,9 +75,9 @@ export function ActivityStream({
         ))}
         {shown.length === 0 && (
           <EmptyState
-            icon={<Radio size={22} strokeWidth={1.6} />}
+            icon={<Radio size={18} strokeWidth={1.5} />}
             title="No events in this channel"
-            detail="New operations, field and deployment events will appear here instantly."
+            detail="New operations, field and deployment events appear here"
           />
         )}
       </div>
@@ -88,30 +89,11 @@ export function PresencePanel({ presence }: { presence: { id: string; name: stri
   return (
     <div className="presence-list">
       {presence.length === 0 && (
-        <p className="presence-empty-block">No responders connected yet. Open this board in another tab to see presence update live.</p>
+        <p className="presence-empty-block">No responders connected yet. Open this board in another tab to see presence update.</p>
       )}
       {presence.slice(0, 8).map((person) => (
         <div className="presence-row" key={person.id}>
-          <span className="presence-avatar-wrap">
-            <span
-              className="avatar"
-              style={{
-                width: 30,
-                height: 30,
-                fontSize: 10,
-                color: person.color,
-                borderColor: `${person.color}55`,
-                background: `${person.color}12`,
-              }}
-            >
-              {person.name
-                .split(/\s+/)
-                .slice(0, 2)
-                .map((part) => part[0]?.toUpperCase() ?? "")
-                .join("")}
-            </span>
-            <span className="presence-online" />
-          </span>
+          <Avatar name={person.name} color={person.color} size={32} />
           <div className="presence-copy">
             <strong>{person.name}</strong>
             <span>{person.role}</span>

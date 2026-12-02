@@ -28,9 +28,9 @@ export function SignalList({
   if (signals.length === 0) {
     return (
       <EmptyState
-        icon={<CircleDashed size={22} strokeWidth={1.6} />}
+        icon={<CircleDashed size={18} strokeWidth={1.5} />}
         title="No signals match"
-        detail="Field and citizen reports appear here the moment they are submitted."
+        detail="Field and citizen reports appear here once submitted"
       />
     );
   }
@@ -41,7 +41,7 @@ export function SignalList({
         const incident = incidents.find((i) => i.id === signal.incident_id);
         return (
           <article className={`signal-row severity-${signal.severity}`} key={signal.id}>
-            <CategoryIcon category={signal.category} size={17} />
+            <CategoryIcon category={signal.category} size={16} />
             <div className="signal-main">
               <div className="signal-head">
                 <h3>{signal.title}</h3>
@@ -51,7 +51,7 @@ export function SignalList({
               </div>
               <p className="signal-detail">{signal.detail || categoryLabel[signal.category]}</p>
               <div className="signal-meta">
-                <span><MapPin size={12} strokeWidth={1.9} />{signal.location || signal.district}</span>
+                <span><MapPin size={14} strokeWidth={1.5} />{signal.location || signal.district}</span>
                 <span className="meta-sep">·</span>
                 <span>{signal.district}</span>
                 <span className="meta-sep">·</span>
@@ -60,7 +60,7 @@ export function SignalList({
                 <span>{timeAgo(signal.created_at)}</span>
                 {incident && (
                   <button className="signal-link" onClick={() => onSelectIncident(incident.id)}>
-                    {incident.code} <ExternalLink size={11} strokeWidth={2} />
+                    {incident.code} <ExternalLink size={12} strokeWidth={1.5} />
                   </button>
                 )}
               </div>
@@ -71,24 +71,24 @@ export function SignalList({
                 onClick={() => onUpdate(signal.id, { confirmations: signal.confirmations + 1 })}
                 title="Confirm this report"
               >
-                <ThumbsUp size={13} strokeWidth={1.9} />
-                {signal.confirmations}
+                <ThumbsUp size={14} strokeWidth={1.5} />
+                <span>{signal.confirmations}</span>
               </button>
               {!compact && (
                 <div className="signal-actions">
                   {signal.status !== "verified" && (
                     <button className="mini-btn" onClick={() => onUpdate(signal.id, { status: "verified" })} title="Mark verified">
-                      <Check size={13} strokeWidth={2} /> Verify
+                      <Check size={14} strokeWidth={1.5} /> Verify
                     </button>
                   )}
                   {signal.status !== "actioned" && (
                     <button className="mini-btn" onClick={() => onUpdate(signal.id, { status: "actioned" })} title="Mark actioned">
-                      <CheckCheck size={13} strokeWidth={2} /> Action
+                      <CheckCheck size={14} strokeWidth={1.5} /> Action
                     </button>
                   )}
                   {signal.status !== "dismissed" && (
                     <button className="mini-btn mini-danger" onClick={() => onUpdate(signal.id, { status: "dismissed" })} title="Dismiss">
-                      <X size={13} strokeWidth={2} />
+                      <X size={14} strokeWidth={1.5} />
                     </button>
                   )}
                 </div>
